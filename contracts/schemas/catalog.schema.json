@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog.schema.json",
+  "title": "App catalog",
+  "description": "The list of apps the platform can give tours of. The catalog holds ONLY: app id, display name, base URL, owner, status and the current manifest version. Manifests and narration live in Git, not here. Real URLs must not be committed: files in Git use localhost or .invalid addresses. A schema cannot check that appId values are unique; the loaders do.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "apps"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "apps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/app" }
+    }
+  },
+  "$defs": {
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appId", "name", "baseUrl", "owner", "status", "manifestVersion"],
+      "properties": {
+        "appId": {
+          "description": "Same rule as in the kt-manifest: lowercase, no spaces.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 64
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "baseUrl": {
+          "description": "Scheme, host and optional port only. No path, query or credentials.",
+          "type": "string",
+          "pattern": "^https?://[^\\s/?#@]+$",
+          "maxLength": 200
+        },
+        "owner": {
+          "description": "Team or role that owns the app and its tour. Not a personal email address.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "description": "Only 'active' apps can be toured.",
+          "enum": ["draft", "active", "retired"]
+        },
+        "manifestVersion": {
+          "description": "The manifest version that is current. A tour is refused if the manifest on disk differs.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    }
+  }
+}

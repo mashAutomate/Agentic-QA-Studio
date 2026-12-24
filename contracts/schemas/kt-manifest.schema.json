@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kt-manifest.schema.json",
+  "title": "KT manifest",
+  "description": "Data-driven description of one narrated app tour (file name: kt-manifest.<appId>.json). The runner executes these steps and nothing else; there is no field for code. Narration text for a step lives in narration/<appId>/<step id>.md (for example narration/myapp/step-01.md). Base URLs live in the catalog, never here. Rules a schema cannot express (unique step ids, matching narration files) are checked by the content pipeline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "appId", "manifestVersion", "title", "steps"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this schema the manifest was written for.",
+      "const": "1.0"
+    },
+    "appId": {
+      "description": "Lowercase identifier, no spaces. Must match the file name kt-manifest.<appId>.json.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "maxLength": 64
+    },
+    "manifestVersion": {
+      "description": "Semantic version of this manifest. The catalog records which version is current.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 500 },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 99,
+      "items": { "$ref": "#/$defs/step" }
+    }
+  },
+  "$defs": {
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "value"],
+      "properties": {
+        "by": { "enum": ["css", "xpath", "id", "name", "link_text"] },
+        "value": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "target": {
+      "description": "Where to act. The runner tries primary first, then each fallback in order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "fallback"],
+      "properties": {
+        "primary": { "$ref": "#/$defs/selector" },
+        "fallback": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/selector" }
+        }
+      }
+    },
+    "input": {
+      "description": "What to type. Either plain non-sensitive text, or a reference to a secret that the secrets provider resolves. Never a literal credential.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "type": "string", "maxLength": 500 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["secretRef"],
+          "properties": {
+            "secretRef": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$" }
+          }
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "action"],
+      "properties": {
+        "id": {
+          "description": "step-01, step-02, ... Also names the narration file.",
+          "type": "string",
+          "pattern": "^step-[0-9]{2}$"
+        },
+        "action": {
+          "description": "Fixed list of safe actions. highlight shows the element with the overlay and narrates, without interacting.",
+          "enum": ["navigate", "click", "type", "select", "wait_for", "assert_visible", "highlight"]
+        },
+        "path": {
+          "description": "For navigate: a path on the app, starting with a single slash. Absolute URLs are not allowed.",
+          "type": "string",
+          "pattern": "^/(?!/)[^\\s:]*$",
+          "maxLength": 300
+        },
+        "target": { "$ref": "#/$defs/target" },
+        "input": { "$ref": "#/$defs/input" },
+        "option": {
+          "description": "For select: the visible text of the option to choose.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fallbackMessage": {
+          "description": "Narrated, and the step is logged, when no selector works. The tour continues.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 120 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "action": { "const": "navigate" } }, "required": ["action"] },
+          "then": { "required": ["path"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": { "enum": ["click", "type", "select", "wait_for", "assert_visible", "highlight"] }
+            },
+            "required": ["action"]
+          },
+          "then": { "required": ["target", "fallbackMessage"] }
+        },
+        {
+          "if": { "properties": { "action": { "const": "type" } }, "required": ["action"] },
+          "then": { "required": ["input"] }
+        },
+        {
+          "if": { "properties": { "action": { "const": "select" } }, "required": ["action"] },
+          "then": { "required": ["option"] }
+        }
+      ]
+    }
+  }
+}

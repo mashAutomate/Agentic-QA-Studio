@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "appId": "sampleapp",
+  "manifestVersion": "0.1.0",
+  "title": "Sample app: sign in and open the dashboard",
+  "description": "Example only. Used to test the schema. Not real, not verified content.",
+  "steps": [
+    {
+      "id": "step-01",
+      "action": "navigate",
+      "path": "/login"
+    },
+    {
+      "id": "step-02",
+      "action": "highlight",
+      "target": {
+        "primary": { "by": "id", "value": "username" },
+        "fallback": [{ "by": "name", "value": "username" }]
+      },
+      "fallbackMessage": "The username box is on the login page. Look for the first field."
+    },
+    {
+      "id": "step-03",
+      "action": "type",
+      "target": {
+        "primary": { "by": "id", "value": "username" },
+        "fallback": [{ "by": "name", "value": "username" }]
+      },
+      "input": { "secretRef": "training-user" },
+      "fallbackMessage": "Enter the training username in the first field."
+    },
+    {
+      "id": "step-04",
+      "action": "click",
+      "target": {
+        "primary": { "by": "css", "value": "button[type='submit']" },
+        "fallback": [{ "by": "link_text", "value": "Sign in" }]
+      },
+      "fallbackMessage": "Select the Sign in button.",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "step-05",
+      "action": "assert_visible",
+      "target": {
+        "primary": { "by": "css", "value": "h1.dashboard-title" },
+        "fallback": [{ "by": "xpath", "value": "//h1[contains(., 'Dashboard')]" }]
+      },
+      "fallbackMessage": "After signing in you should see the Dashboard heading."
+    }
+  ]
+}

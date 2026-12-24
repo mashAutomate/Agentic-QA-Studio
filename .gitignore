@@ -1,0 +1,34 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+secrets/
+out/
+dist/
+build/
+# Source folders that share a name with ignored patterns
+!content-pipeline/build/
+!runner/src/aqs_runner/providers/secrets/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.zip
+evidence/
+*.log
+.DS_Store
+Thumbs.db
+*.egg-info/
+.coverage
+htmlcov/
+# Run event logs (JSON lines) - may hold run details, keep out of Git
+*.jsonl

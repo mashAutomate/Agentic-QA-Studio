@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "apps": [
+    {
+      "appId": "sampleapp",
+      "name": "Sample app",
+      "baseUrl": "http://sampleapp.invalid",
+      "owner": "Sample QA team",
+      "status": "active",
+      "manifestVersion": "0.1.0"
+    },
+    {
+      "appId": "draftapp",
+      "name": "Draft app (not ready)",
+      "baseUrl": "https://draftapp.invalid:8443",
+      "owner": "Sample QA team",
+      "status": "draft",
+      "manifestVersion": "0.0.1"
+    }
+  ]
+}

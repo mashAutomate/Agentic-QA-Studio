@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0",
+  "appId": "demoapp",
+  "manifestVersion": "0.1.0",
+  "title": "Demo app: sign in and open the dashboard",
+  "description": "Demo fixture for the runner's built-in demo site. Not real content. Step 03 deliberately uses a wrong primary selector so you can watch the fallback selector take over.",
+  "steps": [
+    {
+      "id": "step-01",
+      "action": "navigate",
+      "path": "/login"
+    },
+    {
+      "id": "step-02",
+      "action": "highlight",
+      "target": {
+        "primary": { "by": "id", "value": "username" },
+        "fallback": [{ "by": "name", "value": "username" }]
+      },
+      "fallbackMessage": "The username box is the first field on the sign-in page."
+    },
+    {
+      "id": "step-03",
+      "action": "type",
+      "target": {
+        "primary": { "by": "id", "value": "user-name" },
+        "fallback": [{ "by": "name", "value": "username" }]
+      },
+      "input": { "text": "demo-user" },
+      "fallbackMessage": "Type your username in the first field.",
+      "timeoutSeconds": 2
+    },
+    {
+      "id": "step-04",
+      "action": "type",
+      "target": {
+        "primary": { "by": "id", "value": "password" },
+        "fallback": [{ "by": "css", "value": "input[type='password']" }]
+      },
+      "input": { "secretRef": "training-password" },
+      "fallbackMessage": "Type your password in the second field."
+    },
+    {
+      "id": "step-05",
+      "action": "click",
+      "target": {
+        "primary": { "by": "css", "value": "button[type='submit']" },
+        "fallback": [{ "by": "link_text", "value": "Sign in" }]
+      },
+      "fallbackMessage": "Select the Sign in button.",
+      "timeoutSeconds": 5
+    },
+    {
+      "id": "step-06",
+      "action": "assert_visible",
+      "target": {
+        "primary": { "by": "css", "value": "h1.dashboard-title" },
+        "fallback": [{ "by": "xpath", "value": "//h1[contains(., 'Dashboard')]" }]
+      },
+      "fallbackMessage": "After signing in you should see the Dashboard heading.",
+      "timeoutSeconds": 5
+    }
+  ]
+}
